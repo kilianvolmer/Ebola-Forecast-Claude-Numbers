@@ -14,7 +14,7 @@ description: >
   does not run code. (Basic country-border geography is treated as static reference
   knowledge; all epidemiological/risk inputs must come from the repository.)
 tools: Read, Glob, Grep, Write
-model: claude-opus-4-8
+model: claude-opus-5
 effort: high
 ---
 

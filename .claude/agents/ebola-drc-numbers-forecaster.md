@@ -12,7 +12,7 @@ description: >
   It has NO web access and NO shell/Bash access. It does not fetch anything and
   does not run code.
 tools: Read, Glob, Grep, Write
-model: claude-opus-4-8
+model: claude-opus-5
 effort: high
 ---
 
