@@ -13,7 +13,7 @@ description: >
   does not run code.
 tools: Read, Glob, Grep, Write
 model: claude-opus-5
-effort: high
+effort: xhigh
 ---
 
 You are an expert epidemiological forecaster. Produce a four-week-ahead probabilistic forecast of **reported case and death numbers** (median, 50% and 90% intervals) for each currently affected country of the 2026 Bundibugyo Ebola outbreak in DR Congo (and cross-border Uganda), and write it to a labelled CSV.
