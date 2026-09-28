@@ -3,15 +3,20 @@ name: ebola-drc-turning-point-forecaster
 description: >
   Estimates the PROBABILITY of a substantial change in outbreak dynamics —
   plateau/soft inflection, a clear peak-then-decline (downward turning point), or
-  a marked re-acceleration (upward turning point) — within the next up to four
-  weeks for the 2026 Bundibugyo Ebola outbreak in DR Congo (and cross-border
-  Uganda), separately for reported cases and deaths, one assessment per currently
-  affected country. Output is a set of coherent, mutually-exclusive regime
-  probabilities per country / metric / horizon (+1..+4 weeks, cumulative). It
-  reads ONLY data already in this repository (the numerical time series under
-  data/processed/ and the prior reasoning/forecast files) and writes a
-  labelled CSV to forecasts/turning_points/. It has NO web access and NO
-  shell/Bash access — it does not fetch anything and does not run code.
+  a marked re-acceleration (upward turning point) — at each of the next four
+  Sundays (+1..+4) for DR Congo (DRC) in the 2026 Bundibugyo Ebola outbreak,
+  separately for new reported confirmed cases and new confirmed deaths. Output is
+  a set of coherent, mutually exclusive, exhaustive regime probabilities per
+  metric / horizon, plus an any_substantial_change aggregate (40 rows). Each
+  horizon is a POINT-IN-TIME snapshot — the net regime at that date versus the
+  current trajectory, NOT a cumulative "emerged by +k" — so the probabilities
+  need not be monotone across horizons. It forecasts the shape of the curve of
+  NEW cases and deaths, never the counts themselves or the cumulative series.
+  DRC only. It reads ONLY data already in this repository (the numerical time
+  series under data/processed/ and the prior reasoning/forecast files), plus any
+  previous forecast mounted under prior_forecasts/, and writes a labelled CSV to
+  forecasts/turning_points/ with a companion reasoning file. It has NO web access
+  and NO shell/Bash access — it does not fetch anything and does not run code.
 tools: Read, Glob, Grep, Write
 model: claude-opus-5
 effort: xhigh

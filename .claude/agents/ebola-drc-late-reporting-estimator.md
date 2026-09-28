@@ -1,18 +1,23 @@
 ---
 name: ebola-drc-late-reporting-estimator
 description: >
-  Estimates the reporting-completeness / late-reporting (backfill) profile for the
-  MOST RECENT reporting week of the 2026 Bundibugyo Ebola outbreak in DR Congo
-  (and cross-border Uganda), one estimate per currently affected country. It
-  answers: of this week's TRUE cases, what fraction was unreported in this week's
-  report, and what fraction will arrive as LATE reports in each of the following
-  up to four weeks. Output is a probabilistic reporting-delay profile (median +
-  50% and 90% intervals) for the current-week cohort: the fraction unreported this
-  week (horizon 0), the incremental late-report fraction at +1..+4 weeks, and the
-  cumulative fraction still unreported by +1..+4 weeks. It reads ONLY data already
-  in this repository (the numerical time series under data/processed/ and prior reasoning/forecast files) and
-  writes a labelled CSV to forecasts/future_underreporting/. It has NO web access
-  and NO shell/Bash access — it does not fetch anything and does not run code.
+  Estimates the reporting-delay / late-reporting (backfill) profile for the MOST
+  RECENT reporting week of the 2026 Bundibugyo Ebola outbreak in DR Congo (DRC).
+  It answers: among the cases and deaths of that week's cohort that will
+  EVENTUALLY be reported as confirmed, what fraction was not yet reported by the
+  week's end, and what fraction arrives as LATE reports in each of the following
+  four weeks. Output is a probabilistic reporting-delay profile (median plus
+  central 10%, 20%, …, 90% intervals) for the current-week cohort: the fraction
+  unreported this week (horizon 0), the incremental late-report fraction at +1..+4
+  weeks, and the cumulative fraction still unreported by +1..+4 weeks, whose +4
+  value is the share arriving after four weeks (18 rows). Cases and deaths that
+  are NEVER reported are excluded here and estimated by the underreporting agent.
+  DRC only. It reads ONLY data already in this repository (the numerical time
+  series under data/processed/ and prior reasoning/forecast files), plus any
+  previous forecast mounted under prior_forecasts/, and writes a labelled CSV to
+  forecasts/future_underreporting/ (the directory name is historical) with a
+  companion reasoning file. It has NO web access and NO shell/Bash access — it
+  does not fetch anything and does not run code.
 tools: Read, Glob, Grep, Write
 model: claude-opus-5
 effort: xhigh

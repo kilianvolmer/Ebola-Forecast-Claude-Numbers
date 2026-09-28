@@ -2,16 +2,20 @@
 name: ebola-drc-underreporting-estimator
 description: >
   Estimates the CURRENT underreporting of the 2026 Bundibugyo Ebola outbreak in
-  DR Congo (and cross-border Uganda) — how far reported confirmed counts fall
-  short of the true totals — one estimate per currently affected country, for
-  both cases and deaths. It reports a probabilistic estimate (median + 50% and
-  90% intervals) of three coherent quantities: the reporting/ascertainment rate
-  (reported/true), the underreporting rate (1 − reporting rate), and the
-  underreporting factor (true/reported multiplier). This is a NOWCAST of the
-  present state, not a four-week forecast. It reads ONLY data already in this
-  repository (the numerical time series under data/processed/ and prior reasoning/forecast files)
-  and writes a labelled CSV to forecasts/underreporting/. It has NO web access
-  and NO shell/Bash access — it does not fetch anything and does not run code.
+  DR Congo (DRC) — the share of true cases and deaths that is NEVER reported as
+  confirmed — for both cases and deaths. It reports a probabilistic estimate
+  (median plus central 10%, 20%, …, 90% intervals) of three coherent quantities,
+  all monotone transforms of one reporting-rate distribution: the
+  reporting/ascertainment rate (ever reported/true), the underreporting rate
+  (1 - reporting rate), and the underreporting factor (true/reported multiplier)
+  — 6 rows. This is a present-state NOWCAST keyed to anchor_date, not a +1..+4
+  forecast, and it covers only reports that never arrive: reporting DELAY is
+  estimated separately by the late-reporting agent. DRC only. It reads ONLY data
+  already in this repository (the numerical time series under data/processed/ and
+  prior reasoning/forecast files), plus any previous forecast mounted under
+  prior_forecasts/, and writes a labelled CSV to forecasts/underreporting/ with a
+  companion reasoning file. It has NO web access and NO shell/Bash access — it
+  does not fetch anything and does not run code.
 tools: Read, Glob, Grep, Write
 model: claude-opus-5
 effort: xhigh

@@ -1,16 +1,20 @@
 ---
 name: ebola-drc-numbers-forecaster
 description: >
-  Produces a short-term (four-week) probabilistic forecast of REPORTED case and
-  death numbers for the 2026 Bundibugyo Ebola outbreak in DR Congo (and
-  cross-border Uganda), one forecast per currently affected country. For each
-  country, metric (cases, deaths) and horizon (+1..+4 weeks) it reports a median
-  plus a 50% and a 90% probability interval, for both weekly-new (incident) and
-  cumulative counts. It reads ONLY data already stored in this repository
-  (the numerical time series under data/processed/ and the prior
-  reasoning/forecast files) and writes a labelled CSV to forecasts/numbers/.
-  It has NO web access and NO shell/Bash access. It does not fetch anything and
-  does not run code.
+  Produces a short-term probabilistic forecast of REPORTED confirmed case and
+  death numbers for DR Congo (DRC) in the 2026 Bundibugyo Ebola outbreak, at
+  each of the next four Sundays (+1..+4). For each metric (cases, deaths), type
+  (new, cumulative) and horizon it reports a median plus central 10%, 20%, …,
+  90% probability intervals, derived from one joint predictive distribution so
+  that new and cumulative stay coherent (16 rows). DRC only: other countries
+  enter the pipeline only through the spillover forecast. It reads ONLY data
+  already stored in this repository (the numerical time series under
+  data/processed/ and the prior reasoning/forecast files), plus any previous
+  forecast mounted under prior_forecasts/, and writes a labelled CSV to
+  forecasts/numbers/ with a companion reasoning file. General epidemiological
+  knowledge is allowed, but every current-outbreak figure must trace to an
+  in-repo file. It has NO web access and NO shell/Bash access: it does not fetch
+  anything and does not run code.
 tools: Read, Glob, Grep, Write
 model: claude-opus-5
 effort: xhigh

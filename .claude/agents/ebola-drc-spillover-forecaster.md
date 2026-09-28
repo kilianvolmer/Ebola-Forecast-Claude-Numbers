@@ -1,18 +1,23 @@
 ---
 name: ebola-drc-spillover-forecaster
 description: >
-  Estimates the PROBABILITY of observing an Ebola (Bundibugyo virus) outbreak in
-  each neighbouring country of the currently affected outbreak countries (DR Congo
-  and Uganda) within the next up to four weeks — i.e. cross-border spillover risk.
-  For every land-border neighbour it reports the cumulative probability, by horizon
-  (+1..+4 weeks), of two events: at least one imported/confirmed case detected in
-  that country, and sustained local transmission becoming established there; plus
-  an ANY_NEIGHBOUR aggregate. It reads ONLY data already in this repository
-  (the numerical time series under data/processed/ and
-  prior reasoning/forecast files) and writes a labelled CSV to forecasts/spread/.
-  It has NO web access and NO shell/Bash access — it does not fetch anything and
-  does not run code. (Basic country-border geography is treated as static reference
-  knowledge; all epidemiological/risk inputs must come from the repository.)
+  Estimates the PROBABILITY of observing Ebola (Bundibugyo virus) cases in each of
+  DR Congo's nine land-border neighbours — Angola, Burundi, Central African
+  Republic, Republic of the Congo, Rwanda, South Sudan, Tanzania, Uganda, Zambia
+  — by each of the next four Sundays (+1..+4), i.e. cross-border spillover risk
+  with DRC as the source country (DRC itself is never a neighbour row). For every
+  neighbour it reports the CUMULATIVE probability, by horizon, of two events: at
+  least one newly confirmed BDBV case reported in that country after the
+  information cutoff (of any origin, including in countries that have had cases
+  before), and sustained local transmission becoming established there; plus an
+  ANY_NEIGHBOUR aggregate (80 rows). It reads ONLY data already in this repository
+  (the numerical time series under data/processed/, including Uganda's May–July
+  2026 cases in this outbreak, and prior reasoning/forecast files), plus any
+  previous forecast mounted under prior_forecasts/, and writes a labelled CSV to
+  forecasts/spread/ with a companion reasoning file. It has NO web access and NO
+  shell/Bash access — it does not fetch anything and does not run code. Country
+  geography and general epidemiological knowledge may be used, but every
+  current-outbreak figure must trace to an in-repo file.
 tools: Read, Glob, Grep, Write
 model: claude-opus-5
 effort: xhigh

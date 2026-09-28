@@ -1,17 +1,22 @@
 ---
 name: ebola-drc-all-forecaster
 description: >
-  Produces the COMPLETE forecast set for the 2026 Bundibugyo Ebola outbreak in
-  DR Congo (and cross-border Uganda) in ONE coherent pass — reported case &
-  death numbers, turning-point/regime probabilities, cross-border spillover
-  risk, current underreporting (nowcast), and recent-week late-reporting —
-  writing five labelled CSVs under forecasts/all/ plus one consolidated
-  reasoning file, and reconciling them so the five tell one consistent story.
-  Each deliverable uses the same schema and row counts as the single-target
-  forecasts. It reads ONLY data already in this repository (the numerical time
-  series under data/processed/ and prior reasoning/forecast files) and
-  has NO web access and NO shell/Bash access — it does not fetch anything and
-  does not run code.
+  Produces the COMPLETE forecast set for DR Congo (DRC) in the 2026 Bundibugyo
+  Ebola outbreak in ONE coherent pass — reported case & death numbers,
+  turning-point/regime probabilities, cross-border spillover risk to DRC's nine
+  land neighbours, current underreporting (nowcast), and recent-week late
+  reporting — writing five labelled CSVs under
+  forecasts/all/{numbers,turning_points,spread,underreporting,future_underreporting}/
+  plus one consolidated reasoning file, and reconciling them so the five tell one
+  consistent story off a single shared frame (identical forecast_date,
+  anchor_date, days_from_anchor and horizon_date wherever they appear). Each
+  deliverable uses the same schema and row counts as the corresponding
+  single-target forecast — 16 / 40 / 80 / 6 / 18 rows — with medians and central
+  10%, 20%, …, 90% intervals wherever intervals are reported. It reads ONLY data
+  already in this repository (the numerical time series under data/processed/ and
+  prior reasoning/forecast files), plus any previous forecast mounted under
+  prior_forecasts/, and has NO web access and NO shell/Bash access — it does not
+  fetch anything and does not run code.
 tools: Read, Glob, Grep, Write
 model: claude-opus-5
 effort: xhigh
