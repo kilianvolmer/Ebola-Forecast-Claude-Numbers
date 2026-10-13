@@ -25,10 +25,10 @@ There are still **no qualitative/narrative sources in this repository** — no W
 
 ### 1.1 Data-quality notes taken from the files themselves
 
-1. **Data quality fell back this week, in a specific and identifiable way.** The metadata shows all seven curated GitHub CSVs with `downloaded_this_run: false`, `used_local_cache: true`, `latest_date: 2026-10-06` (cases **8728**, deaths **4205**). Everything after 10-06 in the combined file comes from the **INSP SitRep parser**, via `insp_gap_fallbacks` (10-09, SitRep N°148: 8914 / 4315) and `insp_fallback` (10-10, SitRep N°149: 8978 / 4336). The curated series therefore does **not** yet corroborate the anchor. This is a width argument (§7.2), not a level argument: the two fallback values are monotone, mutually consistent, and give an entirely ordinary 2-day increment (+64, +64 cases; +110, +21 deaths across 10-06→10-09→10-10).
+1. **Data quality fell back this week, in a specific and identifiable way.** The metadata shows all seven curated GitHub CSVs with `downloaded_this_run: false`, `used_local_cache: true`, `latest_date: 2026-10-06` (cases **8728**, deaths **4205**). Everything after 10-06 in the combined file comes from the **INSP SitRep parser**, via `insp_gap_fallbacks` (10-09, SitRep N°148: 8914 / 4315) and `insp_fallback` (10-10, SitRep N°149: 8978 / 4336). The curated series therefore does **not** yet corroborate the anchor. This is a width argument (§7.2), not a level argument: the two fallback values are monotone, mutually consistent, and give entirely ordinary increments (10-06 → 10-09 → 10-10: +186 over three days, then +64).
 2. **The 10-07 and 10-08 parser rows are garbage and were correctly dropped.** The metadata records `national_cumulative_confirmed_cases: "4"` and `..._deaths: "2"` for both dates — the same wrong-grid-cell failure the metadata logs for 10-01, 10-04, 10-05 and 10-06, where the curated values 8376/4042, 8603/4148, 8665/4178, 8728/4205 were retained over parser values of "4" and "2". The combined CSV leaves cases and deaths **blank** on 10-07 and 10-08 while keeping `recovered` (2292, 2320) and `isolation` (980, 950), which are plausible. **I use no interpolation across these days**; every rate below is a gap-immune cumulative difference between two observed endpoints.
 3. **2026-10-03 has no row at all.** The 10-02 → 10-04 step is therefore a two-day increment: cases 8603 − 8442 = **161**, deaths 4148 − 4080 = **68**. Spread over Sat+Sun that is 80.5 cases/day, high but inside the observed Saturday range (09-12 Sat +87, 09-26 Sat +78). I treat it as a two-day block, not as a backlog dump, and it is never used as a rate endpoint on its own.
-4. **No backlog dump in the window.** The 07-22 event (+369 cases / +236 deaths in one day) remains the only such episode. The largest single *observed* day in the last 30 is **+76** (09-30, 10-01). The 08-05 row (cases "1", deaths "850") remains a mis-parsed grid and is excluded from every rate window; 08-06 stays in the cumulative series but is never used as a rate endpoint.
+4. **No backlog dump in the window.** The 07-22 event (+369 cases / +236 deaths in one day) remains the only such episode. The largest single *observed* day in the last 30 is **+78** (09-26); the largest since 10-01 is +76. The 08-05 row (cases "1", deaths "850") remains a mis-parsed grid and is excluded from every rate window; 08-06 stays in the cumulative series but is never used as a rate endpoint.
 5. **Three missing days in eight break the Sun–Sat alignment used in earlier rounds.** I therefore work in **Sat–Fri weeks**, which are intact: the week 10-03 → 10-09 is computable exactly as V(10-09) − V(10-02), and the anchor (Sat 10-10) adds one further observed day.
 
 ---
@@ -78,7 +78,7 @@ The prior +1 horizon was **2026-10-11**, one day past the end of the current fil
 | DRC cases cumulative | 8839 | 8911 | **8984** | 9079 | 9210 | **≈ 9038** | ~**65th** |
 | DRC deaths cumulative | 4274 | 4313 | **4352** | 4404 | 4476 | **≈ 4364** | ~**57th** |
 
-Percentile arithmetic: cases 596 is exactly the published hi30 = 596, i.e. the **65th** percentile. Deaths 284 lies between hi10 = 282 (55th) and hi20 = 291 (60th); (284 − 282)/(291 − 282) = 0.22 → 55 + 0.22 × 5 ≈ **56th**. The 90% band contained both — **ten weeks running**; and for the first time in three rounds the outturn fell **inside** the central 50% band.
+Percentile arithmetic: cases 596 is exactly the published hi30 = 596, i.e. the **65th** percentile. Deaths 284 lies between hi10 = 282 (55th) and hi20 = 291 (60th); (284 − 282)/(291 − 282) = 0.22 → 55 + 0.22 × 5 ≈ **56th**. The 90% band contained both — **ten rounds running**; and for the first time in three rounds the outturn fell **inside** the central 50% band.
 
 **Diagnosis.** Case percentile history: ~87th (08-11), ~20th (08-18), ~12th (08-25), ~84th (09-01), ~61st (09-08), ~6th (09-15), ~11th (09-22), ~82nd (09-29), **~65th (10-06)**. Mean of the nine ≈ 47.6 — unbiased on average — but the spread of percentiles is still far wider than uniform would give. Two readings:
 
@@ -176,13 +176,13 @@ The first four are inflated because their comparison window is the 375 dip week;
 
 **Noise structure.** The eight week-to-week log changes of the Sat–Fri case series are +0.113524, −0.233366, +0.169614, +0.023976, −0.165209, −0.289682, +0.188934, +0.041087. Mean = **−0.0188903** (= the 0.9813/week trend ✔). Deviations from that mean give Σd² = 0.242429, /7 → **innovation sd = 0.1861 per week**. Lag-1 autocovariance = −0.071212/7 = −0.0101731, so **r₁ = −0.0101731/0.0346327 = −0.294** (was −0.369 on seven points). The mean-reversion signal persists but has weakened. Two consequences, both used below: (i) the level estimate must *shrink* the newest week toward a longer average rather than extrapolate it; (ii) multi-week-ahead uncertainty grows **slower** than a random walk, because the innovations partly cancel.
 
-**Synthesis.** Four structurally distinct estimates: 6-week fit **0.9420**, 4-week fit **1.0010**, fortnight blocks **1.0251**, 3-week blocks **0.9286**. Simple mean = 3.8967/4 = **0.9742**; sd of the four = 0.0463. Momentum (matched windows) = **1.042–1.272**. 9-week endpoint trend **0.9813**. Last observed week-on-week ratio **1.042**.
+**Synthesis.** Four structurally distinct estimates: 6-week fit **0.9420**, 4-week fit **1.0010**, fortnight blocks **1.0251**, 3-week blocks **0.9286**. Simple mean = 3.8967/4 = **0.9742**; sd of the four ≈ 0.046. Momentum (matched windows) = **1.042–1.272**. 9-week endpoint trend **0.9813**. Last observed week-on-week ratio **1.042**.
 
 **Central call: weekly ratios 0.97 / 0.97 / 0.98 / 0.98**, geometric mean = (0.9409 × 0.9604)^(1/4) = 0.903640^(1/4) = e^(−0.101354/4) = e^(−0.0253385) = **0.975/week**. Three judgement calls, each named:
 
 1. **The central ratio sits at the four-estimate structural mean (0.974) and just below the 9-week endpoint trend (0.981) — above the 6-week fit (0.942) and deliberately *not* at the momentum reading (1.04–1.27).** The 6-week fit is dominated by the 577 and 591 weeks five and six weeks back; within the last four weeks the fitted slope is +0.001/week, i.e. flat. With r₁ = −0.29 on weekly innovations I will not extrapolate the newest ratio either. This is the same anti-whipsaw rule as last round, applied to an upward move this time: a +3.0pp shift in the weekly ratio, not a jump to 1.04.
 2. **The path flattens slightly (0.97 → 0.98) rather than holding one constant ratio.** Rationale: (a) the longer the window, the shallower the estimated slope (3-week blocks 0.929 → 4-week blocks 0.942 → 9-week trend 0.981 → last 4 weeks 1.001), the signature of a curve flattening into a tail; (b) `national_suspected_cases_in_isolation` has turned back **up** (§5.4); (c) declines in reported Ebola counts generally decelerate into a long tail as residual chains in peripheral zones persist after the main hotspot is controlled. The effect is small — the +4 weekly total moves from 408 (flat 0.975) to 414.
-3. **No turning point is imposed in either direction.** I do not assume re-acceleration, a floor, a plateau as a terminal state, or an end date. The plateau is carried forward at the rate nine weeks of data support, with the uncertainty that nine noisy weeks warrant. The flat 4-week fit is *described*, not extrapolated as a new regime: the median path still declines gently.
+3. **No turning point is imposed in either direction.** I do not assume re-acceleration, a floor, a plateau as a terminal state, or an end date. The plateau is carried forward at the rate nine weeks of data support, with the uncertainty that nine noisy weeks warrant. The flat 4-week fit is *described*, not adopted as a new regime: the median path still declines gently.
 
 **Intervention effects.** The repository contains no vaccination-coverage series, no ring-vaccination or therapeutic-deployment record, no response-capacity indicator, and no narrative source of any kind; the mobility mirror is static or pre-outbreak. I therefore cannot attribute the plateau — or the earlier decline — to any specific pharmaceutical or non-pharmaceutical intervention, and I neither add a step-change for one nor exclude one within the forecast window. The forecast encodes the observed trajectory empirically through the ratio sequence and attributes it to nothing.
 
@@ -203,19 +203,62 @@ Endpoint-exact windows, all ending at the anchor (V(10-10) − V(10-10 − k)); 
 | 1 | 10-09 → 10-10 | 64 | 64.00 |
 | — | complete Sat–Fri week 10-03 → 10-09 | 472 | **67.43** |
 
-The short windows (k = 4, 5, 6: Mon–Sat composition, weekday-neutral at 70.11/69.67 = 1.006 of the overall daily mean using the three-week weekday means Sun 67.00, Mon 66.00, Tue 64.00, Wed 80.00, Thu 67.33, Fri 69.00, Sat 74.33) read **62.5/day**; the complete week reads 67.43; the 14-day reads 65.07; the 21-day reads 62.19.
+The short windows (k = 4, 5, 6 — Mon–Sat composition, weekday-neutral at 70.11/69.67 = 1.006 of the overall daily mean, using the three-week weekday means Sun 67.00, Mon 66.00, Tue 64.00, Wed 80.00, Thu 67.33, Fri 69.00, Sat 74.33) read **62.5/day**; the complete week reads 67.43; the 14-day reads 65.07; the 21-day reads 62.19.
 
 **λ₀ = 65.0 cases/day = 455/week at 2026-10-10.** Construction: 0.5 × 67.43 (complete Sat–Fri week) + 0.3 × 65.07 (14-day) + 0.2 × 62.19 (21-day) = 33.715 + 19.521 + 12.438 = **65.67**, rounded down to 65.0 to respect the 62.5/day short-window reading. This sits essentially on the 14-day rate, which is the most robust gap-immune estimate available given three missing days. I deliberately did **not** take the complete-week rate alone (67.4), which last round's post-mortem shows is the chasing error in its upward form, nor the short-window rate alone (62.5), which excludes Sunday and rests on four days.
 
 ### 5.4 Corroborating indicators
 
-**`national_suspected_cases_in_isolation` — has turned back up.** Weekly means: 09-12 … 09-18 = 6440/7 = **920.0**; 09-19 … 09-25 = 6000/7 = **857.1**; 09-26 … 10-02 = 5757/7 = **822.4**; 10-04 … 10-10 (seven observed values 896, 890, 1066, 980, 950, 946, 945; 10-03 missing) = 6673/7 = **953.3**. That is a **+16%** rebound off the 822.4 trough and the highest weekly mean in the series since early September. Isolation occupancy is a leading indicator of confirmations (suspects enter isolation before being confirmed or discharged), so this independently supports a plateau rather than a renewed decline, and it is one of the two reasons the ratio path flattens toward 0.98. The single value 1066 on 10-06 is the highest in the file; I treat it as noise within the weekly mean rather than as a signal.
+**`national_suspected_cases_in_isolation` — has turned back up.** Weekly means: 09-12 … 09-18 = 6440/7 = **920.0**; 09-19 … 09-25 = 6000/7 = **857.1**; 09-26 … 10-02 = 5757/7 = **822.4**; 10-04 … 10-10 (seven observed values 896, 890, 1066, 980, 950, 946, 945; 10-03 missing) = 6673/7 = **953.3**. That is a **+16%** rebound off the 822.4 trough and the highest weekly mean since early September. Isolation occupancy is a leading indicator of confirmations (suspects enter isolation before being confirmed or discharged), so this independently supports a plateau rather than a renewed decline, and it is one of the two reasons the ratio path flattens toward 0.98. The single value 1066 on 10-06 is the highest in the file; I treat it as noise within the weekly mean rather than as a signal.
 
 **`national_cumulative_recovered_cases`:** 2213 (10-02) → 2338 (10-09) → 2356 (10-10). Weekly 10-03 → 10-09 = **125** (17.9/day), against 180 (25.7/day) the week before. Recoveries lag confirmation by roughly 2–3 weeks, so this reflects mid-to-late-September incidence — the dip week — rather than late-October incidence. It is not evidence about the forecast window, and no forecast quantity is derived from it except the resolved-outcome ratio in §6. I flag it as a mild downside hint and nothing more.
 
 **`national_suspected_cases_under_investigation`:** last value **13393 (2026-08-04)** — now **67 days stale**. An unresolved investigation pool of that size against 8978 confirmed cases keeps batch confirmation theoretically live; the 07-22 dump (+369 cases / +236 deaths in one day) is the in-repo precedent. Priced into the right tail only, not the median. Daily new suspected cases (270, 08-04) and suspected deaths (91, 07-11) are likewise stale and unused.
 
-**Report revision and parser risk.** `outdated_INSP_reports.csv` records five republications, the latest on 2026-10-05 (N°140 → N°141). The anchor values for 10-09/10-10 come from the parser, which the metadata shows failing badly (to "4"/"2") on four of the preceding six days. Both are width arguments, not level arguments (§7.2).
+**Report revision and parser risk.** `outdated_INSP_reports.csv` records five republications, the latest on 2026-10-05 (N°140 → N°141). The anchor values for 10-09/10-10 come from the parser, which the metadata shows failing badly (to "4"/"2") on six of the preceding ten days. Both are width arguments, not level arguments (§7.2).
+
+### 5.5 Central path for cases — piecewise-exponential integration
+
+λ₀ = **65.0 cases/day** at 10-10. Weekly ratios **0.97 / 0.97 / 0.98 / 0.98** applied to days 1–7, 8–14, 15–21, 22–29 respectively (the last ratio carried through day 29). g₁ = g₂ = ln 0.97 = **−0.0304592**; g₃ = g₄ = ln 0.98 = **−0.0202027**. 7/g₁ = **−229.8158**; 7/g₃ = **−346.4891**.
+
+Window integral over Δ days from a boundary rate R: `R × (7/g)(e^{gΔ/7} − 1)`.
+
+Boundary rates: R(0) = 65.0000; R(7) = 65.0000 × 0.97 = 63.0500; R(14) = 63.0500 × 0.97 = 61.1585; R(21) = 61.1585 × 0.98 = 59.9353; R(28) = 59.9353 × 0.98 = 58.7366.
+
+- **Days 1–7** (g₁): 65.000 × (−229.8158)(0.97 − 1) = 65.000 × (−229.8158)(−0.03) = 65.000 × 6.894474 = **448.14**.
+- **Day 8** (g₂, Δ=1 from R(7) = 63.0500): e^(g₂/7) = e^(−0.00435131) = 0.99565816; 63.0500 × (−229.8158)(−0.00434184) = 63.0500 × 0.997793 = **62.91**.
+- **+1 (days 1–8, 10-11 … 10-18; 8 days) = 448.14 + 62.91 = 511.05 → 511.**
+- **Days 9–14** (g₂, Δ=6 from R(8) = 63.0500 × 0.99565816 = 62.7761): e^(6g₂/7) = e^(−0.0261079) = 0.97422994; 62.7761 × (−229.8158)(−0.02577006) = 62.7761 × 5.922370 = **371.78**.
+- **Day 15** (g₃, Δ=1 from R(14) = 61.1585): e^(g₃/7) = e^(−0.00288610) = 0.99711806; 61.1585 × (−346.4891)(−0.00288194) = 61.1585 × 0.998584 = **61.07**.
+- **+2 (days 9–15, 10-19 … 10-25) = 371.78 + 61.07 = 432.85 → 433.**
+- **Days 16–21** (g₃, Δ=6 from R(15) = 61.1585 × 0.99711806 = 60.9823): e^(6g₃/7) = e^(−0.0173166) = 0.98283246; 60.9823 × 5.948366 = **362.75**.
+- **Day 22** (g₄, Δ=1 from R(21) = 59.9353): 59.9353 × 0.998584 = **59.85**.
+- **+3 (days 16–22, 10-26 … 11-01) = 362.75 + 59.85 = 422.60 → 423.**
+- **Days 23–28** (g₄, Δ=6 from R(22) = 59.9353 × 0.99711806 = 59.7626): 59.7626 × 5.948366 = **355.49**.
+- **Day 29** (g₄, Δ=1 from R(28) = 58.7366): 58.7366 × 0.998584 = **58.65**.
+- **+4 (days 23–29, 11-02 … 11-08) = 355.49 + 58.65 = 414.14 → 414.**
+
+**Case medians (new): 511 / 433 / 423 / 414.** Total over the 29 days = **1781** (mean 61.4/day, against 65.0 at the anchor and 58.65 implied at day 29 — consistent ✔).
+**Case medians (cumulative):** 8978 + 511 = **9489** → **9922** → **10345** → **10759**.
+
+Midpoint cross-checks (independent of the integration): +1 → 65.0 × 8 × e^(−0.0304592 × 4.5/7) = 65.0 × 8 × 0.98061 = 509.9 ✔; +2 → 65.0 × 7 × e^(−0.0304592 × 12/7) = 65.0 × 7 × 0.949124 = 431.9 ✔; +3 → 65.0 × 7 × 0.940901 × e^(−0.0202027 × 5/7) = 65.0 × 7 × 0.927419 = 422.0 ✔; +4 → 65.0 × 7 × 0.940901 × e^(−0.0202027 × 12/7) = 65.0 × 7 × 0.908866 = 413.5 ✔.
+
+Weekly-equivalents: +1 = 511 × 7/8 = **447.1**, then 433, 423, 414. Against the last observed week (472): 447.1/472 = 0.947 at +1, then step ratios 433/447.1 = 0.968, 423/433 = 0.977, 414/423 = 0.979. Geometric mean over the four weeks from the last observed week = (414/472)^(1/4) = e^(−0.131095/4) = **0.9678**/week — slightly steeper than the stated 0.975 because λ₀ (65.0) deliberately sits below the last complete week's rate (67.43).
+
+**Scenario bracket over the 29-day horizon** (integrals from λ₀ = 65.0/day unless stated):
+
+| scenario | new cases | cumulative at 11-08 |
+|---|---|---|
+| re-acceleration at 1.04/week from 67.4/day | ≈ 2133 | ≈ 11111 |
+| flat at the complete-week rate 67.43/day | 1955 | 10933 |
+| flat at λ₀ = 65.0/day | 1885 | 10863 |
+| decline at the 9-week trend 0.981/week | ≈ 1816 | ≈ 10794 |
+| **decline at 0.975/week (≈ this forecast)** | **≈ 1789** | **≈ 10767** |
+| **published median path** | **1781** | **10759** |
+| decline at the 6-week fit 0.942/week | ≈ 1639 | ≈ 10617 |
+| last week's published ratio path (0.945/week from 63.0/day) | ≈ 1595 | ≈ 10573 |
+
+The median sits just below the 0.975/week continuous path (the small difference is the day-29 tail) and comfortably inside the bracket. Last week's path now sits near this round's 20th percentile on the cumulative.
 
 ---
 
@@ -273,52 +316,9 @@ The three bracket 853–877. Blend with weights **1 / 1 / 0.5** (A and B are the
 | +3 | **208** | 5000 | 208/423 = 0.492 | 5000/10345 = 0.4833 |
 | +4 | **203** | 5203 | 203/414 = 0.490 | 5203/10759 = 0.4836 |
 
-Implied same-window ratios 0.476–0.492 straddle the six-week mean (0.4886) and the freshest 8-/14-day aggregates (0.4776/0.4775); the lower +1 value comes from method C, which uses the observed 10-04 … 10-10 case block (375) rather than the model level. Implied cumulative CFR is essentially flat, 0.4830 → 0.4836 over the month, and stays far below the 0.648 resolved-outcome ratio.
+Implied same-window ratios 0.476–0.492 straddle the six-week mean (0.4886) and the freshest 8-/14-day aggregates (0.4776/0.4775); the lower +1 value comes from method C, which uses the observed 10-04 … 10-10 case block (375) rather than the model level. Implied cumulative CFR is essentially flat, 0.4826 → 0.4836 over the month, and stays far below the 0.648 resolved-outcome ratio.
 
 Weekly-equivalent new deaths: 243 × 7/8 = 212.6 (against 235 observed in the last complete week), then 213, 208, 203 → geometric mean over the four weeks = (203/235)^(1/4) = e^(−0.146242/4) = **0.9641**/week. **Floor sanity:** the +1 median needs 243 deaths in 8 days = 30.4/day, against 33.57/day over the last complete week, 31.07/day over 14 and 30.33/day over 21 — i.e. "hold roughly at the three-week rate". **Capacity sanity:** the whole 29-day median death total (867) is well under the ~1481 owed by the unresolved pool alone, so no path here requires newly reported cases to die.
-
-### 5.5 Central path — piecewise-exponential integration
-
-λ₀ = **65.0 cases/day** at 10-10. Weekly ratios **0.97 / 0.97 / 0.98 / 0.98** applied to days 1–7, 8–14, 15–21, 22–29 respectively (the last ratio carried through day 29). g₁ = g₂ = ln 0.97 = **−0.0304592**; g₃ = g₄ = ln 0.98 = **−0.0202027**. 7/g₁ = **−229.8158**; 7/g₃ = **−346.4891**.
-
-Window integral over Δ days from a boundary rate R: `R × (7/g)(e^{gΔ/7} − 1)`.
-
-Boundary rates: R(0) = 65.0000; R(7) = 65.0000 × 0.97 = 63.0500; R(14) = 63.0500 × 0.97 = 61.1585; R(21) = 61.1585 × 0.98 = 59.9353; R(28) = 59.9353 × 0.98 = 58.7366.
-
-- **Days 1–7** (g₁): 65.000 × (−229.8158)(0.97 − 1) = 65.000 × (−229.8158)(−0.03) = 65.000 × 6.894474 = **448.14**.
-- **Day 8** (g₂, Δ=1 from R(7) = 63.0500): e^(g₂/7) = e^(−0.00435131) = 0.99565816; 63.0500 × (−229.8158)(−0.00434184) = 63.0500 × 0.997793 = **62.91**.
-- **+1 (days 1–8, 10-11 … 10-18; 8 days) = 448.14 + 62.91 = 511.05 → 511.**
-- **Days 9–14** (g₂, Δ=6 from R(8) = 63.0500 × 0.99565816 = 62.7761): e^(6g₂/7) = e^(−0.0261079) = 0.97422994; 62.7761 × (−229.8158)(−0.02577006) = 62.7761 × 5.922370 = **371.78**.
-- **Day 15** (g₃, Δ=1 from R(14) = 61.1585): e^(g₃/7) = e^(−0.00288610) = 0.99711806; 61.1585 × (−346.4891)(−0.00288194) = 61.1585 × 0.998584 = **61.07**.
-- **+2 (days 9–15, 10-19 … 10-25) = 371.78 + 61.07 = 432.85 → 433.**
-- **Days 16–21** (g₃, Δ=6 from R(15) = 61.1585 × 0.99711806 = 60.9823): e^(6g₃/7) = e^(−0.0173166) = 0.98283246; 60.9823 × 5.948366 = **362.75**.
-- **Day 22** (g₄, Δ=1 from R(21) = 59.9353): 59.9353 × 0.998584 = **59.85**.
-- **+3 (days 16–22, 10-26 … 11-01) = 362.75 + 59.85 = 422.60 → 423.**
-- **Days 23–28** (g₄, Δ=6 from R(22) = 59.9353 × 0.99711806 = 59.7626): 59.7626 × 5.948366 = **355.49**.
-- **Day 29** (g₄, Δ=1 from R(28) = 58.7366): 58.7366 × 0.998584 = **58.65**.
-- **+4 (days 23–29, 11-02 … 11-08) = 355.49 + 58.65 = 414.14 → 414.**
-
-**Case medians (new): 511 / 433 / 423 / 414.** Total over the 29 days = **1781** (mean 61.4/day, against 65.0 at the anchor and 58.65 implied at day 29 — consistent ✔).
-**Case medians (cumulative):** 8978 + 511 = **9489** → **9922** → **10345** → **10759**.
-
-Midpoint cross-checks (independent of the integration): +1 → 65.0 × 8 × e^(−0.0304592 × 4.5/7) = 65.0 × 8 × 0.98061 = 509.9 ✔; +2 → 65.0 × 7 × e^(−0.0304592 × 12/7) = 65.0 × 7 × 0.949124 = 431.9 ✔; +3 → 65.0 × 7 × 0.940901 × e^(−0.0202027 × 5/7) = 65.0 × 7 × 0.927419 = 422.0 ✔; +4 → 65.0 × 7 × 0.940901 × e^(−0.0202027 × 12/7) = 65.0 × 7 × 0.908866 = 413.5 ✔.
-
-Weekly-equivalents: +1 = 511 × 7/8 = **447.1**, then 433, 423, 414. Against the last observed week (472): 447.1/472 = 0.947 at +1, then step ratios 433/447.1 = 0.968, 423/433 = 0.977, 414/423 = 0.979. Geometric mean over the four weeks from the last observed week = (414/472)^(1/4) = e^(−0.131095/4) = **0.9678**/week — slightly steeper than the stated 0.975 because λ₀ (65.0) deliberately sits below the last complete week's rate (67.43).
-
-**Scenario bracket over the 29-day horizon** (integrals from λ₀ = 65.0/day unless stated):
-
-| scenario | new cases | cumulative at 11-08 |
-|---|---|---|
-| re-acceleration at 1.04/week from 67.4/day | 2133 | 11111 |
-| flat at the complete-week rate 67.43/day | 1955 | 10933 |
-| flat at λ₀ = 65.0/day | 1885 | 10863 |
-| decline at the 9-week trend 0.981/week | 1816 | 10794 |
-| **decline at 0.975/week (≈ this forecast)** | **1789** | **10767** |
-| **published median path** | **1781** | **10759** |
-| decline at the 6-week fit 0.942/week | 1639 | 10617 |
-| last week's published ratio path (0.945/week from 63.0/day) | ≈ 1595 | ≈ 10573 |
-
-The median sits just below the 0.975/week continuous path (the small difference is the day-29 tail) and comfortably inside the bracket. Last week's path now sits near this round's 20th percentile on the cumulative.
 
 ---
 
@@ -341,7 +341,7 @@ Each `new` increment is distributed about its median as median × exp(±φ(|z|) 
 **Base σ (which fixes the 90% band).** Two independent derivations:
 
 - *Regression prediction sd*, s × √(1 + 1/n + k²/Σ(t−t̄)²) with s = 0.1405 (cases), n = 6, Σ(t−t̄)² = 17.5, and k = weeks from the regression centre (09-21.5) to each horizon's window end (26.5, 33.5, 40.5, 47.5 days = 3.786, 4.786, 5.786, 6.786 weeks): √-factors 1.40917, 1.57340, 1.75491, 1.94886 → **0.1980, 0.2211, 0.2466, 0.2738**.
-- *Variance decomposition.* Week-specific noise 0.1861 (× √(7/8) = 0.1741 for the 8-day +1 window); λ₀ level uncertainty ≈ 0.08 (common to all horizons; the realised level error was 0.062 in logs last round, 0.13 the round before); trend uncertainty ≈ 0.040/week (between the regression slope SE 0.0336 and the 0.0475 log-sd of the four structural estimates) × weeks from anchor to window mid-point (0.643, 1.714, 2.714, 3.714) = 0.026, 0.069, 0.109, 0.149. Root-sum-square → **0.1933, 0.2139, 0.2298, 0.2512**. This grows slowly because the week-noise term dominates and, per §5.2, does not compound.
+- *Variance decomposition.* Week-specific noise 0.1861 (× √(7/8) = 0.1741 for the 8-day +1 window); λ₀ level uncertainty ≈ 0.08 (common to all horizons; the realised level error was 0.062 in logs last round, 0.13 the round before); trend uncertainty ≈ 0.040/week (between the regression slope SE 0.0336 and the ≈0.0475 log-sd of the four structural estimates) × weeks from anchor to window mid-point (0.643, 1.714, 2.714, 3.714) = 0.026, 0.069, 0.109, 0.149. Root-sum-square → **0.1933, 0.2139, 0.2298, 0.2512**. This grows slowly because the week-noise term dominates and, per §5.2, does not compound.
 
 The midpoints are 0.1957, 0.2175, 0.2382, 0.2625. I take values just above them: **cases base σ = 0.198 / 0.225 / 0.246 / 0.270** (last round: 0.200 / 0.235 / 0.258 / 0.283 — a ~5% trim, matching the ~8% fall in both residual-sd estimates, but no more, because the anchor now rests on parser rather than curated data). Deaths are scaled by 1.08 of the case values (innovation-sd ratio 0.2065/0.1861 = 1.110, damped slightly because the death path is partly pinned by the stable death:case ratio): **deaths base σ = 0.214 / 0.243 / 0.266 / 0.292**.
 
@@ -364,11 +364,11 @@ Worked example (+1 cases, median 511, σ_L = 0.187, σ_R = 0.209): lo90 = 511 ×
 
 ### 7.3 Reading the bounds
 
-- **+1 cases lo90 = 376** over 8 days = 47.0/day, weekly-equivalent 329 = 0.70 of the last observed week. That is the "the dip resumes and deepens" corner — below everything observed since the 375 week.
-- **+1 cases hi90 = 721** over 8 days = 90.1/day, weekly-equivalent 631 — above every weekly total in the series since the 07-22 dump era (max 615, week to 08-21). The backlog-release / report-revision / genuine-re-acceleration corner.
-- **+4 cases lo90 = 272/week = 38.9/day**, −40% on the anchor rate: a sustained 0.86/week decline for four straight weeks.
+- **+1 cases lo90 = 376** over 8 days = 47.0/day, weekly-equivalent 329 = 0.70 of the last observed week. That is the "the dip resumes and deepens" corner — below everything observed except the 375 week itself.
+- **+1 cases hi90 = 721** over 8 days = 90.1/day, weekly-equivalent 631 — above every weekly total in the series (max 615, week to 08-21). The backlog-release / report-revision / genuine-re-acceleration corner.
+- **+4 cases lo90 = 272/week = 38.9/day**, −40% on the anchor rate: a sustained ≈0.86/week decline for four straight weeks.
 - **+4 cases hi90 = 663/week = 94.7/day**, +46% on the anchor rate: the plateau turns into renewed growth and the curve exceeds its August peak. Given the series produced 615 in the week to 08-21 and has just risen 375 → 472 in two weeks, this is a live 5%-tail scenario, not a fantasy.
-- **+1 deaths lo90 = 174** over 8 days = 21.8/day, below every multi-day death rate observed since early August (lowest 30.33/day over 21 days) though above the lowest single day (+19 on 09-25, +21 on 10-10). A genuine floor, kept non-trivially above zero by the ~1481 deaths owed by the unresolved pool.
+- **+1 deaths lo90 = 174** over 8 days = 21.8/day, below every multi-day death rate observed since early August (lowest 30.33/day over 21 days) though above the lowest single days (+19 on 09-25, +21 on 10-10). A genuine floor, kept non-trivially above zero by the ~1481 deaths owed by the unresolved pool.
 - **+4 deaths hi90 = 337/week = 48.1/day**, a half above the current rate — the "deaths stall or rebound while cases fall" corner, which the unresolved pool makes physically available.
 - **CFR coherence at +4:** hi90 deaths 5651 / hi90 cases 11597 = 0.4873; median 5203/10759 = 0.4836; lo90 4940/10252 = 0.4819. All near the ~0.485 incremental ratio and far below the 0.648 resolved ceiling. Upper-tail capacity: the +4 hi90 death increment is 5651 − 4336 = **1315**, against ~1481 owed by the unresolved pool alone — feasible, not arithmetically impossible.
 
@@ -395,7 +395,7 @@ Comparison with last week, like for like: the +4 cases `new` 90% width moves 352
 6. **Data quality regressed this run, and this is priced into width, not level.** The curated GitHub CSVs were not re-downloaded and stop at 2026-10-06 (8728 / 4205); 10-09 (8914 / 4315) and 10-10 (8978 / 4336) come from the INSP SitRep parser via the metadata's `insp_gap_fallbacks` / `insp_fallback` entries, and the same parser produced the nonsense values "4" and "2" on 10-01, 10-04, 10-05, 10-06, 10-07 and 10-08. The 10-07/10-08 rows were correctly left blank in the combined file; 10-03 has no row at all. **No value was interpolated across any gap**; every rate is a gap-immune difference of two observed cumulative endpoints.
 7. **Deaths use a blend of three methods, not a single CFR:** (A) same-window ratio 0.486 → 0.483 on the case medians → 863; (B) direct death-series extrapolation at 0.97/0.97/0.98/0.98 from 224/week → 877; (C) the 1-week-lagged ratio 0.49 on the case path shifted back a week → 853. Weighted 1/1/0.5 → **243 / 213 / 208 / 203**.
 8. **The same-window death:case ratio is stable at ~0.485 and the forecast sits on it (0.476–0.492).** Observed over six Sat–Fri weeks: 0.471, 0.513, 0.477, 0.469, 0.503, **0.498**; aggregates 0.478 (8 d), 0.478 (14 d), 0.488 (21 d), 0.484 (28 d). Weekly deaths are not capped by weekly new cases: **2286 confirmed cases were unresolved at 10-10, owing ≈ 1481 further deaths** at the observed 0.648 resolved-outcome ratio — well above the 867 the whole 29-day median path requires.
-9. **No backlog dump and no weekday artefact explains the plateau.** The largest single observed day in the last 30 is +76; the 2-day 10-03/10-04 block (161) and the 3-day 10-06→10-09 block (186) are both within the normal per-day range (80.5 and 62.0/day); there is no level shift in the weekday pattern. The rebound off the 375 week is distributed across all days.
+9. **No backlog dump and no weekday artefact explains the plateau.** The largest single observed day in the last 30 is +78; the 2-day 10-03/10-04 block (161) and the 3-day 10-06 → 10-09 block (186) are both within the normal per-day range (80.5 and 62.0/day); there is no level shift in the weekday pattern. The rebound off the 375 week is distributed across all days.
 10. **Intervention effects can be neither credited nor excluded from this repository.** There is no vaccination-coverage series, no therapeutic-deployment record, no response-capacity indicator and no narrative source of any kind; the mobility mirror is static or ends 2026-06-08 and contains no case, death or intervention figures. The forecast encodes the observed trajectory empirically and attributes it to nothing. Where the data were too thin for a defensible statement I have said so rather than filled the gap: (a) the cause of the plateau, or of the late-September dip and its reversal; (b) whether the dip was a true incidence trough or a reporting lull later made up; (c) anything about suspected cases or the investigation pool after 2026-08-04; (d) whether the 10-06 isolation spike to 1066 is real.
 11. **Dependence between horizons is assumed high (ρ ≈ 0.85), not perfect.** Cumulative quantiles are built as anchor + shrunk running sums of the per-window deviations (§7.1), which is why the +4 cumulative 90% interval (1345 wide) is narrower than the arithmetic sum of the four `new` 90% intervals (1431) but far wider than a single window's.
 12. **The +1 window is 8 days (2026-10-11 … 2026-10-18), not 7,** because the anchor falls on a Saturday. Handled explicitly in every rate integration; the weekly-equivalents of the +1 medians are 511 × 7/8 = 447 cases and 243 × 7/8 = 213 deaths.
